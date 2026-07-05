@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | EcoGrid AI</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js for Live Interactive Graphs -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2" style="bottom: auto; top: -100px;"></div>
+
+    <nav>
+        <div class="logo">
+            <i class="fa-solid fa-leaf" style="color: var(--accent-1)"></i>
+            <span>EcoGrid.</span>
+        </div>
+        <div class="nav-links" style="align-items: center;">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html" class="active">AI Dashboard</a>
+            <button id="themeToggle" style="background:none; border:none; cursor:pointer; color:var(--text-secondary); font-size:1.2rem; margin-left:1rem;">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <div class="dashboard-layout">
+        
+        <!-- Left Column: Upload Box with Refined Edges -->
+        <div class="upload-sidebar glass-panel" style="padding: 2rem;">
+            <h2 style="font-size: 1.5rem; margin-bottom: 0.5rem;"><i class="fa-solid fa-file-invoice" style="color: var(--accent-1); margin-right: 8px;"></i> Bill Sync</h2>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 2rem;">
+                Upload a KSEB PDF or image. Secure OCR extracts consumption automatically.
+            </p>
+
+            <div class="upload-box" id="dropArea">
+                <i class="fa-solid fa-cloud-arrow-up upload-icon" id="fileIcon"></i>
+                <div style="font-weight: 600; margin-bottom: 4px; font-size: 1.1rem;" id="fileLabel">Select Document</div>
+                <div style="font-size: 0.85rem; color: var(--text-secondary);">.pdf, .png, .jpeg (Max 5MB)</div>
+                <input type="file" id="fileInput" accept="image/*,application/pdf">
+            </div>
+
+            <button class="btn btn-primary" style="width: 100%; border-radius: 14px; padding: 16px; margin-top: 1rem;" id="analyzeBtn">
+                <i class="fa-solid fa-microchip"></i> Run AI Analysis
+            </button>
+            
+            <div id="statusMessage" style="margin-top: 1.5rem; text-align: center; font-size: 0.9rem; font-weight: 500; min-height: 20px;"></div>
+        </div>
+
+        <!-- Right Column: Results -->
+        <div class="results-viewer" style="position: relative; height: 100%; min-height: 500px;">
+            
+            <!-- Loading Overlay -->
+            <div id="aiLoadingOverlay" class="ai-loading-overlay">
+                <div class="ai-loader-icon">
+                    <i class="fa-solid fa-microchip fa-beat" style="font-size: 2.5rem; color: var(--accent-1);"></i>
+                    <div class="scan-line"></div>
+                </div>
+                <h3>Running AI Pipeline</h3>
+                <p>Extracting OCR data & running scikit-learn predictions...</p>
+                <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+            </div>
+
+            <div class="loading-state" id="dashboardContent">
+            
+            <!-- SECTION 1: Extracted Bill Info -->
+            <div class="glass-panel" style="margin-bottom: 2rem; padding: 2rem;">
+                <h3 style="margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-magnifying-glass-chart" style="color: var(--accent-2);"></i> Extracted Bill Overview
+                </h3>
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="stat-label">Units Billed</div>
+                        <div class="stat-value" id="valUnits">-- <span class="stat-unit">kWh</span></div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px;" id="valConsumer">Cons. No: --</div>
+                    </div>
+                    
+                    <div class="stat-box">
+                        <div class="stat-label">Current Bill Cost</div>
+                        <div class="stat-value" id="valAmount"><span class="stat-unit" style="margin-right: -4px;">₹</span>--</div>
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 5px;" id="valDue">Due Date: --</div>
+                    </div>
+
+                    <div class="stat-box">
+                        <div class="stat-label">Tariff Slab Warning</div>
+                        <div class="stat-value" id="valSlab" style="color: #f59e0b; font-size: 1.5rem; font-weight: 700; height: 100%; display: flex; align-items: center; padding-bottom: 5px;">
+                            <i class="fa-solid fa-circle-exclamation" style="margin-right: 8px;"></i> Awaiting
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION 2: AI 1-Year Analysis -->
+            <div class="glass-panel" style="padding: 2rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h3 style="display: flex; align-items: center; gap: 8px;">
+                        <i class="fa-solid fa-network-wired" style="color: var(--accent-1);"></i> 1-Year AI Analysis & Predictions
+                    </h3>
+                    <div class="badge" style="margin: 0; padding: 5px 12px; font-size: 0.75rem;"><i class="fa-solid fa-check"></i> Pandas Timeseries</div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                    <!-- Line Chart for Trends -->
+                    <div class="stat-box" style="padding: 1.5rem; height: 320px; position: relative;">
+                        <div class="stat-label">12-Month Usage Trend (kWh)</div>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+
+                    <!-- Predictions & Score side -->
+                    <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                        <div class="stat-box" style="background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(3, 7, 18, 0)); border-color: rgba(16, 185, 129, 0.2);">
+                            <div class="stat-label" style="display: flex; justify-content: space-between;">
+                                <span>Scikit-Learn Forecast</span>
+                                <i class="fa-solid fa-robot" style="color: var(--accent-1);"></i>
+                            </div>
+                            <div class="stat-value" id="valPredictedUnits" style="color: var(--accent-1); margin-top: 10px; font-size: 2.8rem;">
+                                -- <span class="stat-unit" style="color: var(--accent-1); opacity: 0.8;">kWh</span>
+                            </div>
+                            <div style="font-size: 0.9rem; margin-top: 5px; color: var(--text-secondary);">Expected Bill: <strong style="color: var(--text-primary);">₹<span id="valPredictedCost">--</span></strong></div>
+                            
+                            <div style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 12px; border-top: 1px dashed rgba(255,255,255,0.1); padding-top: 10px; line-height: 1.4;">
+                                <i class="fa-solid fa-lightbulb" style="color: #f59e0b; margin-right: 4px;"></i> 
+                                <span id="valPredictionReason">Waiting for AI context...</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-box" style="display: flex; align-items: center; justify-content: space-between; padding: 1.25rem;">
+                            <div>
+                                <div class="stat-label">Sustainability</div>
+                                <div style="font-size: 0.8rem; color: var(--text-secondary);">vs Regional Avg</div>
+                            </div>
+                            <div class="score-wrapper" id="scoreCircle" style="width: 80px; height: 80px; box-shadow: none;">
+                                <div class="score-inner" style="width: 66px; height: 66px; background: var(--bg-card);">
+                                    <span style="font-size: 1.5rem; font-weight: 800; color: var(--text-primary);" id="valScore">--</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Secondary Graphs Row -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+                    <div class="stat-box" style="height: 250px; padding: 1.5rem; position: relative;">
+                        <div class="stat-label">Cost Distribution (₹)</div>
+                        <canvas id="costBarChart"></canvas>
+                    </div>
+                    <div class="stat-box" style="height: 250px; padding: 1.5rem; position: relative;">
+                        <div class="stat-label">Usage Breakdown</div>
+                        <canvas id="usageDoughnutChart"></canvas>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SECTION 3: Actionable AI Insights -->
+            <div class="glass-panel" style="padding: 2rem; margin-top: 2rem;">
+                <h3 style="margin-bottom: 1rem; display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-wand-magic-sparkles" style="color: #f59e0b;"></i> AI Actionable Recommendation
+                </h3>
+                <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border-light); border-radius: 16px; padding: 1.5rem; border-left: 4px solid #f59e0b;">
+                    <p id="valRecommendation" style="color: var(--text-primary); font-size: 1.05rem; line-height: 1.6;">
+                        Upload a utility bill to generate tailored, data-driven saving strategies.
+                    </p>
+                </div>
+            </div>
+
+            </div>
+
+        </div>
+        </div>
+    </div>
+
+    <script>
+        // Theme initialization
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') document.body.setAttribute('data-theme', 'light');
+
+        const themeToggle = document.getElementById('themeToggle');
+        if(themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = document.body.getAttribute('data-theme');
+                if (currentTheme === 'light') {
+                    document.body.removeAttribute('data-theme');
+                    localStorage.setItem('theme', 'dark');
+                } else {
+                    document.body.setAttribute('data-theme', 'light');
+                    localStorage.setItem('theme', 'light');
+                }
+            });
+        }
+    </script>
+    <script src="script.js"></script>
+</body>
+</html>

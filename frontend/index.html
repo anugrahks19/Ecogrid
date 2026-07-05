@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoGrid | Premium Energy AI</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+
+    <nav>
+        <div class="logo">
+            <i class="fa-solid fa-leaf" style="color: var(--accent-1)"></i>
+            <span>EcoGrid.</span>
+        </div>
+        <div class="nav-links" style="align-items: center;">
+            <a href="index.html" class="active">Home</a>
+            <a href="dashboard.html">AI Dashboard</a>
+            <button id="themeToggle" style="background:none; border:none; cursor:pointer; color:var(--text-secondary); font-size:1.2rem; margin-left:1rem;">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="badge">
+            <i class="fa-solid fa-bolt" style="margin-right: 5px;"></i> Powering Sustainability
+        </div>
+        <h1><span class="gradient-text">AI for Sustainable</span> Societies</h1>
+        <p>An intelligent energy grid designed for modern households. We combine advanced OCR and predictive machine learning models to eliminate bill shock and optimize power consumption.</p>
+        
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <a href="dashboard.html" class="btn btn-primary">
+                Launch Platform <i class="fa-solid fa-arrow-right"></i>
+            </a>
+        </div>
+    </header>
+
+    <section class="features-grid">
+        <div class="feature-card glass-panel">
+            <div class="feature-icon" style="color: var(--accent-1)"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+            <h3>Intelligent OCR</h3>
+            <p>Upload any KSEB utility bill visually. Our AI instantly parses consumption data, cost strata, and historical usage patterns without manual data entry.</p>
+        </div>
+        
+        <div class="feature-card glass-panel">
+            <div class="feature-icon" style="color: var(--accent-2)"><i class="fa-solid fa-chart-line"></i></div>
+            <h3>Predictive Analytics</h3>
+            <p>Leveraging Scikit-Learn to analyze seasonal trends and extrapolate next month's energy spikes before they happen.</p>
+        </div>
+        
+        <div class="feature-card glass-panel">
+            <div class="feature-icon" style="color: #f59e0b"><i class="fa-solid fa-shield-halved"></i></div>
+            <h3>Dynamic Slab Shield</h3>
+            <p>Smart tariff monitoring actively warns you if your predicted consumption pushes you into a higher, more expensive utility tier.</p>
+        </div>
+    </section>
+    <script>
+        // Check for saved theme
+        const savedTheme = localStorage.getItem('theme') || 'dark';
+        if (savedTheme === 'light') document.body.setAttribute('data-theme', 'light');
+
+        const themeToggle = document.getElementById('themeToggle');
+        themeToggle.addEventListener('click', () => {
+            const currentTheme = document.body.getAttribute('data-theme');
+            if (currentTheme === 'light') {
+                document.body.removeAttribute('data-theme');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                document.body.setAttribute('data-theme', 'light');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+    </script>
+</body>
+</html>
