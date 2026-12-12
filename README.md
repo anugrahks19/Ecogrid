@@ -1,83 +1,139 @@
-# EcoGrid AI: Smart Grid & Energy Optimization 🍃
+<div align="center">
 
-EcoGrid is an intelligent energy management platform built for modern households. It leverages advanced OCR to extract data from utility bills (like KSEB) and uses machine learning predictive models (Scikit-Learn) to prevent bill shock and optimize power consumption.
+# EcoGrid AI — Smart Grid & Household Energy Optimization
 
-## ✨ Core Features
-- **Intelligent OCR**: Upload PDF or image versions of your energy bills to instantly extract consumption data.
-- **Predictive Analytics**: Utilizes Scikit-learn Linear Regression on Pandas timeseries data to forecast next month's energy usage based on historic trends.
-- **Dynamic Slab Shield**: Calculates tariff slabs and provides warnings if predicted consumption pushes you into a more expensive utility tier.
-- **Sustainability Benchmark**: Generates an energy efficiency score relative to regional averages using Numpy calculations.
-- **Data Visualization**: Generates dynamic charts using Matplotlib to visualize historical usage versus AI predictions.
+*Intel AI Hackathon Project*
 
-## 🛠️ Tech Stack
-- **Backend Core**: Python (`pandas`, `numpy`, `scikit-learn`, `matplotlib`)
-- **Backend Server**: `FastAPI` + `Uvicorn`
-- **Frontend**: Vanilla HTML5, CSS3 (Glassmorphism & Responsive Design), JS (ES6+)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![scikit-learn](https://img.shields.io/badge/scikit--learn-Linear_Regression-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)](https://scikit-learn.org/)
+[![Pandas](https://img.shields.io/badge/Pandas_%26_NumPy-Analytics-150458?style=for-the-badge&logo=pandas&logoColor=white)](https://pandas.pydata.org/)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-Visualizations-11557C?style=for-the-badge)](https://matplotlib.org/)
+
+**Prevent utility bill shock by extracting household energy usage from electricity bills (e.g., KSEB), forecasting next-month consumption with Scikit-Learn, detecting tariff-slab jumps early via Dynamic Slab Shield, and benchmarking household sustainability.**
+
+</div>
 
 ---
 
-## 🚀 Getting Started
+## Overview
 
-Follow these steps to set up and run the EcoGrid project locally on your machine.
+**EcoGrid AI** is a full-stack smart-energy analytics web application built during the **Intel AI Hackathon**. Designed for everyday households facing steep tiered electricity tariffs (such as KSEB slabs), EcoGrid ingests uploaded utility bills (image or PDF), forecasts upcoming monthly kWh consumption using **Scikit-Learn Linear Regression**, alerts users before they cross into a higher pricing slab (**Dynamic Slab Shield**), computes a regional sustainability efficiency score, and renders comparative usage charts via **Matplotlib**.
 
-### 1. Clone & Setup Repository
-Ensure you have Python 3.9+ installed on your system.
-Open your terminal/command prompt and navigate to the project root directory.
+---
 
-### 2. Install Backend Dependencies
-It is recommended to run the backend inside a Python Virtual Environment.
+## Problems Solved
 
-**Create a virtual environment:**
-```bash
-python -m venv venv
+| Household Energy Management Problem | How EcoGrid AI Solves It |
+| :--- | :--- |
+| **Unexpected "bill shock" from tiered utility slabs:** Crossing a utility kWh threshold by even a few units can spike the entire billing tier. | Implements **Dynamic Slab Shield** to calculate tariff slabs and warn households in advance when predicted usage approaches a more expensive tier. |
+| **Manual tracking of paper/PDF electricity bills:** Homeowners rarely transcribe historical billing tables into spreadsheets. | Provides a streamlined bill upload workflow (Image/PDF) wired into an OCR-ready extraction pipeline (`pytesseract` / Pillow). |
+| **No visibility into usage trends or peer efficiency:** Monthly bills show past totals without forecasting or context. | Runs **Pandas + Scikit-Learn** time-series regression to forecast next-month consumption, calculates a **NumPy Sustainability Benchmark** against regional averages, and plots historical vs. predicted curves with **Matplotlib**. |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    subgraph Frontend["Vanilla Web Dashboard (frontend/)"]
+        LAND["Landing Page (index.html)"]
+        DASH["AI Energy Dashboard (dashboard.html + styles.css + script.js)\nBill Upload, Slab Alerts, Efficiency Score & Charts"]
+    end
+
+    subgraph Backend["FastAPI Analytics Server (backend/)"]
+        API["main.py (FastAPI + Uvicorn + python-multipart)"]
+        ANALYZER["analyzer.py\nBill OCR Extraction → Pandas Time-Series →\nScikit-Learn Forecast + Dynamic Slab Shield + NumPy Benchmark"]
+        VIZ["visualizer.py\nMatplotlib Historical vs. Forecast Chart Generator"]
+    end
+
+    Frontend <-->|"HTTP Multipart Upload & JSON / Chart Response"| API
+    API --> ANALYZER --> VIZ
+    VIZ --> API
 ```
 
-**Activate the virtual environment:**
-- On Windows:
-  ```bash
-  venv\Scripts\activate
-  ```
-- On macOS/Linux:
-  ```bash
-  source venv/bin/activate
-  ```
+---
 
-**Install requirements:**
-Navigate to the backend directory and install the necessary Python packages:
+## Bill-to-Forecast Data Flow
+
+```mermaid
+flowchart LR
+    UP["1. User Uploads Utility Bill\n(Image / PDF)"] --> OCR["2. OCR Extraction\n(Simulated Demo / Pytesseract Hook)"]
+    OCR --> TS["3. Pandas Time-Series\nPreprocessing"]
+    TS --> ML["4. Scikit-Learn Linear Regression\nNext-Month kWh Forecast"]
+    ML --> SLAB["5. Dynamic Slab Shield\n& Tariff Tier Warning"]
+    ML --> BENCH["6. NumPy Sustainability\nEfficiency Benchmark"]
+    SLAB & BENCH --> CHART["7. Matplotlib Chart\nRendered in Dashboard"]
+```
+
+---
+
+## Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend API** | Python 3.9+, FastAPI, Uvicorn, `python-multipart` |
+| **Data & ML** | `pandas`, `numpy`, `scikit-learn` (Linear Regression), `matplotlib` |
+| **OCR & Imaging** | `Pillow`, `pytesseract` (production OCR integration hook) |
+| **Frontend** | Vanilla HTML5, CSS3 (glassmorphism & responsive layout), ES6+ JavaScript |
+
+---
+
+## Project Structure
+
+```text
+Ecogrid/
+├── backend/
+│   ├── main.py             # FastAPI server & API endpoints
+│   ├── analyzer.py         # Bill parsing, Scikit-Learn forecasting, slab & benchmark logic
+│   ├── visualizer.py       # Matplotlib chart generation
+│   └── requirements.txt    # Python dependencies
+└── frontend/
+    ├── index.html          # Product landing page
+    ├── dashboard.html      # Interactive AI Energy Dashboard
+    ├── script.js           # Upload handling & API integration
+    └── styles.css          # Responsive glassmorphism styling
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+- **Python 3.9+**
+
+### 1. Install Backend Dependencies
+
 ```bash
+python -m venv venv
+
+# Windows
+venv\Scripts\activate
+# macOS / Linux
+# source venv/bin/activate
+
 cd backend
 pip install -r requirements.txt
 ```
 
----
-
-## ⚡ Running the Application
-
-The application consists of two parts: the FastAPI Backend and the Web Frontend. You need to run both simultaneously.
-
-### Step 1: Start the Backend (FastAPI)
-Open a terminal, activate your virtual environment, and navigate to the `backend` directory. Run the server using Uvicorn:
+### 2. Start the FastAPI Backend
 
 ```bash
 cd backend
 uvicorn main:app --reload
 ```
-*The backend API will start running at: `http://127.0.0.1:8000`*
+The API runs at `http://127.0.0.1:8000`.
 
-### Step 2: Start the Frontend (Web Server)
-Open a **new** separate terminal window, navigate to the `frontend` directory, and start a simple local server to serve the HTML/CSS/JS files.
+### 3. Serve the Web Frontend (New Terminal)
 
 ```bash
 cd frontend
 python -m http.server 3000
 ```
-*The frontend interface will now be accessible at: `http://localhost:3000`*
+Open `http://localhost:3000`, navigate to **AI Dashboard**, upload a sample bill (Image/PDF), and click **Run AI Analysis**.
 
-### Step 3: Use EcoGrid
-1. Open your web browser and go to `http://localhost:3000` or `http://localhost:3000/index.html`.
-2. Click on the **AI Dashboard** link.
-3. Upload a sample Bill (Image/PDF).
-4. Click **"Run AI Analysis"** to see the system extract the data, calculate trends via Pandas, predict future usage with Scikit-learn, and render Matplotlib charts!
+---
 
-## 📸 Note on OCR
-*Currently, the backend simulates the OCR extraction process for demonstration purposes. In a full production environment, this integrates directly with tools like `pytesseract` or Cloud Vision APIs to read the text off the uploaded images.*
+## Note on OCR Mode
+
+> Currently, the backend simulates OCR extraction for reliable hackathon demonstration without requiring local Tesseract system binaries. In production deployment, `analyzer.py` is structured to plug directly into `pytesseract` or a Cloud Vision API to parse raw uploaded utility bills.
